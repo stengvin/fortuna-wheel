@@ -1,27 +1,22 @@
 # Fortuna Wheel
 
-Нативное приложение «Колесо выбора» на Python и Tkinter.
+A native wheel-of-choice application built with Python and Tkinter.
 
-## Возможности
+## Features
 
-- Ввод вариантов построчно, удаление дублей и восстановление выпавших пунктов.
-- Колесо с плавным вращением и цветными секторами.
-- Щелчок при пересечении границы сектора и звуковой сигнал результата.
-- Реплика Tusk «Победа!» в конце обычного вращения; при удалении выпавших — когда остаётся один вариант.
-- Сочетания клавиш редактирования Ctrl+X/C/V, Ctrl+A, Ctrl+Z и Ctrl+Y.
-- Сохранение списка между запусками в `%APPDATA%\FortunaWheel\list.json`.
+- Enter options one per line, remove duplicates, and restore picked options.
+- Spin a smoothly animated wheel with colored sectors.
+- Optionally remove the selected option after each spin.
+- Use standard editing shortcuts: Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Z, and Ctrl+Y.
+- Keep your option list between launches in `%APPDATA%\FortunaWheel\list.json`.
 
-## Сборка Windows EXE
+## Build the Windows executable
 
-Нужен Python с Tkinter и Pillow. В PowerShell из каталога проекта выполните:
+Requires Python with Tkinter and Pillow. Open PowerShell in the project directory and run:
 
 ```powershell
 python -m pip install --upgrade pillow pyinstaller
 .\build.ps1
 ```
 
-EXE появится в каталоге `dist`.
-
-## Звуковые файлы
-
-`tusk_victory.mp3` — звуковой ресурс, используемый при завершении выбора. Для публикации проекта убедитесь, что у вас есть право распространять этот аудиофайл.
+The executable will be created in the `dist` directory.
