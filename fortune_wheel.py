@@ -80,12 +80,17 @@ class App:
         r.iconphoto(True,self.window_icon)
       except tk.TclError: pass
     self.items=["Пицца","Суши","Бургеры","Шаурма","Плов"]
+    settings={}
     appdata=os.environ.get("APPDATA") or os.path.join(os.path.expanduser("~"),"AppData","Roaming")
     self.state_file=os.path.join(appdata,"FortunaWheel","list.json")
     try:
       with open(self.state_file,"r",encoding="utf-8") as f:
         saved=json.load(f)
       if isinstance(saved,list): self.items=[str(x).strip() for x in saved if str(x).strip()]
+      elif isinstance(saved,dict):
+        values=saved.get("items")
+        if isinstance(values,list): self.items=[str(x).strip() for x in values if str(x).strip()]
+        settings=saved.get("settings",{}) if isinstance(saved.get("settings",{}),dict) else {}
     except (OSError,ValueError,TypeError): pass
     self.removed=[]; self.angle=0; self.spinning=False; self.last_sector=None; self.history=[]; self.action_undo=[]; self.tickfile=make_tick(); self.resultfile=make_result_sound()
     self.voice_api=None; self.voice_open=False; self.voice_alias="fortuna_voice"
@@ -105,7 +110,7 @@ class App:
       hz=max(60,min(360,int(hz) if hz>1 else 60)); self.frame_period=(2/hz) if hz>=120 else (1/hz)
     except Exception: self.timer_resolution=False; self.frame_period=1/60
     r.bind_all("<Control-KeyPress>",self.shortcut_dispatch)
-    self.remove=tk.BooleanVar(); self.sound=tk.BooleanVar(value=True); self.build(); self.sync(); r.protocol("WM_DELETE_WINDOW",self.close)
+    self.remove=tk.BooleanVar(value=bool(settings.get("remove_picked",False))); self.sound=tk.BooleanVar(value=bool(settings.get("click_sound",True))); self.build(); self.sync(); r.protocol("WM_DELETE_WINDOW",self.close)
  def close(self):
     if self.voice_api and self.voice_open:
       try: self.voice_api(f"stop {self.voice_alias}",None,0,None); self.voice_api(f"close {self.voice_alias}",None,0,None)
@@ -152,7 +157,7 @@ class App:
     self.btn(row,"Убрать повторы",self.dedupe).pack(side="left",expand=True,fill="x",padx=(0,5)); self.btn(row,"Очистить",self.clear).pack(side="left",expand=True,fill="x")
     self.checkbox(left,"Убирать выпавший вариант",self.remove,self.sync).pack(anchor="w",padx=13,pady=(18,1))
     self.restore=self.btn(left,"Вернуть выпавшие",self.undo); self.restore.pack(fill="x",padx=16,pady=4); self.restore.configure(state="disabled")
-    self.checkbox(left,"Звук щелчков",self.sound,lambda:None).pack(anchor="w",padx=13,pady=3)
+    self.checkbox(left,"Звук щелчков",self.sound,self.settings_changed).pack(anchor="w",padx=13,pady=3)
     right=tk.Frame(body,bg=PANEL); right.pack(side="left",fill="both",expand=True)
     self.canvas=tk.Canvas(right,bg=PANEL,highlightthickness=0); self.canvas.pack(fill="both",expand=True,padx=10,pady=12); self.canvas.bind("<Configure>",lambda e:self.draw())
     self.spinbtn=self.btn(right,"КРУТИТЬ",self.spin,primary=True); self.spinbtn.pack(pady=(0,12))
@@ -240,11 +245,14 @@ class App:
  def sync(self):
     if not hasattr(self,"text"): return
     self.items=[x.strip() for x in self.text.get("1.0","end-1c").splitlines() if x.strip()]; self.save_items(); self.count.config(text=f"{len(self.items)} вариантов в колесе"); self.spinbtn.config(state="normal" if len(self.items)>1 and not self.spinning else "disabled",text="КРУТИТЬ" if len(self.items)>1 else "Добавьте ещё вариант"); self.draw()
+ def settings_changed(self):
+    self.save_items()
  def save_items(self):
     try:
       os.makedirs(os.path.dirname(self.state_file),exist_ok=True)
       tmp=self.state_file+".tmp"
-      with open(tmp,"w",encoding="utf-8") as f: json.dump(self.items,f,ensure_ascii=False,indent=2)
+      state={"items":self.items,"settings":{"remove_picked":bool(self.remove.get()),"click_sound":bool(self.sound.get())}}
+      with open(tmp,"w",encoding="utf-8") as f: json.dump(state,f,ensure_ascii=False,indent=2)
       os.replace(tmp,self.state_file)
     except OSError: pass
  def set_items(self,v): self.text.delete("1.0","end"); self.text.insert("1.0",v); self.removed=[]; self.restore.config(state="disabled"); self.sync()

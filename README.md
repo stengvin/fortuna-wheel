@@ -8,7 +8,7 @@ A native wheel-of-choice application built with Python and Tkinter.
 - Spin a smoothly animated wheel with colored sectors.
 - Optionally remove the selected option after each spin.
 - Use standard editing shortcuts: Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Z, and Ctrl+Y.
-- Keep your option list between launches in `%APPDATA%\FortunaWheel\list.json`.
+- Restore your option list and preferences between launches from `%APPDATA%\FortunaWheel\list.json`.
 
 ## Build the Windows executable
 
